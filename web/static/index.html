@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hata Toleranslı Arama</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e3e3de;
+    --accent: #1f4e8c; --accent-soft: #e6eef8; --warn: #9a5b00; --warn-soft: #fff4e0;
+    --mark: #fff1a8; --ok: #2f7a43;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--ink); }
+  header { padding: 28px 0 8px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  h1 { font-size: 22px; margin: 0 0 2px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 13px; }
+  nav { display: flex; gap: 4px; margin: 18px 0 14px; border-bottom: 1px solid var(--line); }
+  nav button { border: 0; background: none; padding: 8px 14px; font: inherit; color: var(--muted);
+               cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  nav button.active { color: var(--ink); border-color: var(--accent); font-weight: 600; }
+  .searchbox { position: relative; }
+  input[type=text] { width: 100%; padding: 12px 14px; font: inherit; font-size: 17px;
+                     border: 1px solid var(--line); border-radius: 8px; background: var(--panel); outline: none; }
+  input[type=text]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  #ac { position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; background: var(--panel);
+        border: 1px solid var(--line); border-radius: 8px; list-style: none; padding: 4px 0; z-index: 10;
+        box-shadow: 0 6px 20px rgba(0,0,0,.08); display: none; }
+  #ac li { padding: 6px 14px; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; }
+  #ac li.sel, #ac li:hover { background: var(--accent-soft); }
+  #ac .src { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  #ac .foot { color: var(--muted); font-size: 12px; padding: 4px 14px 2px; cursor: default; background: none; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 10px 0 4px;
+              font-size: 13px; color: var(--muted); }
+  select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); }
+  .examples { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .examples a { color: var(--accent); cursor: pointer; text-decoration: none; margin-right: 10px;
+                font-family: ui-monospace, Consolas, monospace; }
+  .dym { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 10px 14px; margin: 16px 0 0; }
+  .dym a { color: var(--accent); font-weight: 600; cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
+  .chip { font-size: 12px; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 3px 10px; }
+  .chip b { font-weight: 600; }
+  .chip.wildcard { border-color: #b9cde8; background: var(--accent-soft); }
+  .chip.corrected { border-color: #f0d49c; background: var(--warn-soft); }
+  .chip.unknown { border-color: #e5b4b4; background: #fbecec; }
+  .meta { color: var(--muted); font-size: 13px; margin: 14px 0 4px; font-variant-numeric: tabular-nums; }
+  .hit { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 10px 0; }
+  .hit h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+  .hit .cat { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .hit .score { float: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .hit p { margin: 6px 0 0; color: #3a3a36; }
+  mark { background: var(--mark); padding: 0 1px; border-radius: 2px; }
+  .empty { color: var(--muted); padding: 30px 0; text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .card h4 { margin: 0 0 6px; font-size: 13px; }
+  .card .big { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .card ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; max-height: 220px; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; background: var(--panel);
+          border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; background: #fbfbfa; }
+  .row { display: flex; gap: 8px; }
+  .row input { flex: 1; }
+  .btn { font: inherit; border: 0; background: var(--accent); color: #fff; border-radius: 8px; padding: 0 18px; cursor: pointer; }
+  .stats { font-size: 12px; color: var(--muted); margin: 30px 0 40px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Hata Toleranslı Arama Motoru</h1>
+  <div class="sub">Joker sorgu · yazım düzeltme · otomatik tamamlama · TTC4900 Türkçe haber derlemi</div>
+  <nav>
+    <button data-tab="search" class="active">Arama</button>
+    <button data-tab="lab">Joker Laboratuvarı</button>
+    <button data-tab="spell">Yazım Düzeltme</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <!-- ARAMA -->
+  <section id="tab-search">
+    <div class="searchbox">
+      <input id="q" type="text" placeholder="Arayın… (ör. merkz bankasi faiz, futbol*, türk*ye)" autocomplete="off" autofocus>
+      <ul id="ac"></ul>
+    </div>
+    <div class="controls">
+      <label>Joker altyapısı
+        <select id="backend">
+          <option value="permuterm">Permuterm</option>
+          <option value="kgram3">3-Gram</option>
+          <option value="kgram2">2-Gram</option>
+          <option value="scan">Doğrusal tarama</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="autocorrect" checked> Otomatik düzelt</label>
+    </div>
+    <div class="examples">Örnekler:
+      <a data-q="merkz bankasi faiz karari">merkz bankasi faiz karari</a>
+      <a data-q="cumhurbaskani secim">cumhurbaskani secim</a>
+      <a data-q="futbol* transfer*">futbol* transfer*</a>
+      <a data-q="*bakanlığı açıklama">*bakanlığı açıklama</a>
+      <a data-q="istanbl depr?m">istanbl depr?m</a>
+    </div>
+    <div id="results"></div>
+  </section>
+
+  <!-- JOKER LAB -->
+  <section id="tab-lab" class="hidden">
+    <p class="sub">Aynı joker deseni dört farklı yöntemle çözülür; sonuç kümeleri ve yanıt süreleri karşılaştırılır.</p>
+    <div class="row"><input id="pat" type="text" value="*bakanlığı"><button class="btn" id="patgo">Çöz</button></div>
+    <div class="examples">Desenler:
+      <a data-p="ekonomi*">ekonomi*</a><a data-p="*lığı">*lığı</a><a data-p="türk*ye">türk*ye</a>
+      <a data-p="*futbol*">*futbol*</a><a data-p="d?ğru">d?ğru</a><a data-p="sa*ık*">sa*ık*</a>
+    </div>
+    <div id="labout" class="grid"></div>
+  </section>
+
+  <!-- SPELL -->
+  <section id="tab-spell" class="hidden">
+    <p class="sub">Aday üretimi: 3-gram Jaccard ∪ Türkçe Soundex ∪ ASCII katlama. Puan = log P(w) − λ·mesafe.</p>
+    <div class="row"><input id="sp" type="text" value="teknolji"><button class="btn" id="spgo">Öner</button></div>
+    <div class="examples">Dene:
+      <a data-s="ogrenci">ogrenci</a><a data-s="fudbol">fudbol</a><a data-s="basbakan">basbakan</a>
+      <a data-s="milletvekli">milletvekli</a><a data-s="ekonmi">ekonmi</a><a data-s="seçimlre">seçimlre</a>
+    </div>
+    <div id="spout"></div>
+  </section>
+
+  <div class="stats" id="stats"></div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = ms => ms < 1 ? (ms * 1000).toFixed(0) + ' µs' : ms.toFixed(2) + ' ms';
+const api = (path, params) => fetch(path + '?' + new URLSearchParams(params)).then(r => r.json());
+
+// ---------- sekmeler
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b));
+  ['search', 'lab', 'spell'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
+});
+
+// ---------- otomatik tamamlama
+const q = $('#q'), ac = $('#ac');
+let acItems = [], acSel = -1, acTimer, acSeq = 0;
+q.addEventListener('input', () => { clearTimeout(acTimer); acTimer = setTimeout(loadAc, 60); });
+async function loadAc() {
+  const seq = ++acSeq, val = q.value;
+  if (!val.trim()) { hideAc(); return; }
+  const r = await api('/api/autocomplete', {q: val, k: 10});
+  if (seq !== acSeq) return;
+  acItems = r.items; acSel = -1;
+  if (!acItems.length) { hideAc(); return; }
+  ac.innerHTML = acItems.map((it, i) =>
+    `<li data-i="${i}"><span>${esc(it.text)}</span><span class="src">${it.source === 'bigram' ? 'bağlam' : 'trie'} · ${it.score}</span></li>`
+  ).join('') + `<li class="foot">${acItems.length} öneri · ${fmt(r.time_ms)}</li>`;
+  ac.style.display = 'block';
+  ac.querySelectorAll('li[data-i]').forEach(li => li.onmousedown = e => { e.preventDefault(); pick(+li.dataset.i); });
+}
+function hideAc() { ac.style.display = 'none'; acItems = []; acSel = -1; }
+function pick(i) { q.value = acItems[i].text; hideAc(); runSearch(); }
+function moveSel(d) {
+  if (!acItems.length) return;
+  acSel = (acSel + d + acItems.length) % acItems.length;
+  ac.querySelectorAll('li[data-i]').forEach((li, i) => li.classList.toggle('sel', i === acSel));
+  q.value = acItems[acSel].text;
+}
+q.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); moveSel(1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); moveSel(-1); }
+  else if (e.key === 'Tab' && acItems.length) { e.preventDefault(); q.value = acItems[Math.max(acSel, 0)].text + ' '; loadAc(); }
+  else if (e.key === 'Escape') hideAc();
+  else if (e.key === 'Enter') { e.preventDefault(); hideAc(); runSearch(); }
+});
+q.addEventListener('blur', () => setTimeout(hideAc, 100));
+
+// ---------- arama
+async function runSearch(autoCorrect) {
+  acSeq++;  // bekleyen otomatik tamamlama yanıtlarını geçersiz kıl
+  const val = q.value.trim();
+  if (!val) return;
+  const ac = autoCorrect ?? $('#autocorrect').checked;
+  const r = await api('/api/search', {q: val, backend: $('#backend').value, auto_correct: ac});
+  render(r);
+}
+function render(r) {
+  let h = '';
+  if (r.did_you_mean) {
+    h += r.corrected_used
+      ? `<div class="dym"><b>${esc(r.did_you_mean)}</b> için sonuçlar gösteriliyor. Bunun yerine <a id="orig">${esc(r.query)}</a> için ara.</div>`
+      : `<div class="dym">Bunu mu demek istediniz: <a id="dymlink">${esc(r.did_you_mean)}</a>?</div>`;
+  }
+  h += '<div class="chips">' + r.tokens.map(t => {
+    const label = {exact: 'tam', wildcard: 'joker', corrected: 'düzeltildi', unknown: 'bilinmiyor', stopword: 'durak'}[t.kind];
+    let extra = '';
+    if (t.kind === 'wildcard') extra = ` → ${t.n_matches} terim: ${esc(t.terms.slice(0, 6).join(', '))}${t.n_matches > 6 ? '…' : ''}`;
+    if (t.kind === 'corrected') extra = ` → ${esc(t.suggestions.slice(0, 3).join(' / '))}`;
+    return `<span class="chip ${t.kind}"><b>${esc(t.token)}</b> · ${label}${extra}</span>`;
+  }).join('') + '</div>';
+  const tm = r.timings_ms;
+  h += `<div class="meta">${r.total_hits} doküman · toplam ${fmt(tm.total)} (analiz ${fmt(tm.analyze)}, BM25 ${fmt(tm.rank)}, snippet ${fmt(tm.snippet)})</div>`;
+  if (!r.hits.length) h += '<div class="empty">Sonuç bulunamadı.</div>';
+  for (const hit of r.hits) {
+    const snip = hit.snippet.map(([t, m]) => m ? `<mark>${esc(t)}</mark>` : esc(t)).join('');
+    h += `<div class="hit"><span class="score">BM25 ${hit.score.toFixed(2)}</span><div class="cat">${esc(hit.category)} · #${hit.doc_id}</div>
+          <h3>${esc(hit.title)}</h3><p>${snip}</p></div>`;
+  }
+  $('#results').innerHTML = h;
+  const o = $('#orig'); if (o) o.onclick = () => runSearch(false);
+  const d = $('#dymlink'); if (d) d.onclick = () => { q.value = r.did_you_mean; runSearch(); };
+}
+document.querySelectorAll('[data-q]').forEach(a => a.onclick = () => { q.value = a.dataset.q; runSearch(); });
+$('#backend').onchange = () => runSearch();
+$('#autocorrect').onchange = () => runSearch();
+
+// ---------- joker laboratuvarı
+const BACKENDS = [['permuterm', 'Permuterm'], ['kgram3', '3-Gram'], ['kgram2', '2-Gram'], ['scan', 'Doğrusal tarama']];
+async function runLab() {
+  const p = $('#pat').value.trim(); if (!p) return;
+  const rs = await Promise.all(BACKENDS.map(([b]) => api('/api/wildcard', {pattern: p, backend: b})));
+  const same = rs.every(r => r.count === rs[0].count);
+  $('#labout').innerHTML = rs.map((r, i) => `<div class="card"><h4>${BACKENDS[i][1]}</h4>
+      <div class="big">${fmt(r.time_ms)}</div><div class="sub">${r.count} terim ${same ? '✓' : ''}</div>
+      ${i === 0 ? '<ul>' + r.terms.slice(0, 40).map(t => `<li>${esc(t.term)} <span class="sub">(${t.cf})</span></li>`).join('') + '</ul>' : ''}
+    </div>`).join('');
+}
+$('#patgo').onclick = runLab;
+$('#pat').addEventListener('keydown', e => e.key === 'Enter' && runLab());
+document.querySelectorAll('[data-p]').forEach(a => a.onclick = () => { $('#pat').value = a.dataset.p; runLab(); });
+
+// ---------- yazım düzeltme
+async function runSpell() {
+  const t = $('#sp').value.trim(); if (!t) return;
+  const r = await api('/api/spell', {term: t});
+  $('#spout').innerHTML = `<div class="meta">"${esc(r.term)}" ${r.known ? 'sözlükte var' : 'sözlükte yok'} · ${fmt(r.time_ms)}</div>
+    <table><tr><th>#</th><th>Öneri</th><th>Mesafe</th><th>Frekans</th><th>Puan</th><th>Kaynak</th></tr>
+    ${r.suggestions.map((s, i) => `<tr><td>${i + 1}</td><td><b>${esc(s.term)}</b></td><td>${s.distance}</td>
+      <td>${s.freq}</td><td>${s.score.toFixed(2)}</td><td>${esc(s.sources.join(', '))}</td></tr>`).join('')}</table>`;
+}
+$('#spgo').onclick = runSpell;
+$('#sp').addEventListener('keydown', e => e.key === 'Enter' && runSpell());
+document.querySelectorAll('[data-s]').forEach(a => a.onclick = () => { $('#sp').value = a.dataset.s; runSpell(); });
+
+api('/api/stats', {}).then(s => {
+  $('#stats').textContent = `${s.documents} doküman · ${s.vocabulary.toLocaleString('tr')} terim · ` +
+    `${s.permuterm_rotations.toLocaleString('tr')} permuterm rotasyonu · ${s.trie_nodes.toLocaleString('tr')} trie düğümü`;
+});
+</script>
+</body>
+</html>
