@@ -1,0 +1,394 @@
+{
+  "n_queries": 100,
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "summary": {
+    "temiz": {
+      "recall@10": {
+        "mean": 0.998,
+        "std": 0.004472135954999583
+      },
+      "mrr@10": {
+        "mean": 0.8965555555555556,
+        "std": 0.025459966153614844
+      },
+      "overlap@10": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "mean_ms": {
+        "mean": 10.610933800004204,
+        "std": 0.2641477641257983
+      }
+    },
+    "gürültülü": {
+      "recall@10": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "mrr@10": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "overlap@10": {
+        "mean": 0.0024000000000000002,
+        "std": 0.002509980079602227
+      },
+      "token_accuracy": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "mean_ms": {
+        "mean": 10.80932380000013,
+        "std": 0.446832288647969
+      }
+    },
+    "C1 temel": {
+      "recall@10": {
+        "mean": 0.92,
+        "std": 0.015811388300841875
+      },
+      "mrr@10": {
+        "mean": 0.7294412698412699,
+        "std": 0.032842573714785724
+      },
+      "overlap@10": {
+        "mean": 0.8096968253968254,
+        "std": 0.024638431215663056
+      },
+      "token_accuracy": {
+        "mean": 0.804,
+        "std": 0.028809720581775843
+      },
+      "mean_ms": {
+        "mean": 18.108280400012518,
+        "std": 0.5659909116613592
+      }
+    },
+    "C2 +Damerau": {
+      "recall@10": {
+        "mean": 0.9339999999999999,
+        "std": 0.023021728866442638
+      },
+      "mrr@10": {
+        "mean": 0.7564222222222222,
+        "std": 0.03363889106564717
+      },
+      "overlap@10": {
+        "mean": 0.8417857142857142,
+        "std": 0.029103711345966655
+      },
+      "token_accuracy": {
+        "mean": 0.837,
+        "std": 0.029283100928692615
+      },
+      "mean_ms": {
+        "mean": 18.550220800032548,
+        "std": 0.7095241374230401
+      }
+    },
+    "C3 +Türkçe": {
+      "recall@10": {
+        "mean": 0.938,
+        "std": 0.027748873851023183
+      },
+      "mrr@10": {
+        "mean": 0.7647174603174602,
+        "std": 0.036968122921077255
+      },
+      "overlap@10": {
+        "mean": 0.8462079365079366,
+        "std": 0.02492108886453406
+      },
+      "token_accuracy": {
+        "mean": 0.843,
+        "std": 0.02928310092869264
+      },
+      "mean_ms": {
+        "mean": 18.872056200010775,
+        "std": 0.5749455184311283
+      }
+    },
+    "C4 tam": {
+      "recall@10": {
+        "mean": 0.96,
+        "std": 0.021213203435596444
+      },
+      "mrr@10": {
+        "mean": 0.792531746031746,
+        "std": 0.03573489539817015
+      },
+      "overlap@10": {
+        "mean": 0.887963492063492,
+        "std": 0.01373313299283677
+      },
+      "token_accuracy": {
+        "mean": 0.887,
+        "std": 0.014404860290887946
+      },
+      "mean_ms": {
+        "mean": 20.82889279999108,
+        "std": 0.5419554643211935
+      }
+    }
+  },
+  "per_type": {
+    "C1 temel": {
+      "türkçe-karakter": {
+        "accuracy": 0.8829787234042553,
+        "n": 188
+      },
+      "değiştirme": {
+        "accuracy": 0.9109947643979057,
+        "n": 191
+      },
+      "silme": {
+        "accuracy": 0.7487437185929648,
+        "n": 199
+      },
+      "ekleme": {
+        "accuracy": 0.9808612440191388,
+        "n": 209
+      },
+      "yer-değiştirme": {
+        "accuracy": 0.5164319248826291,
+        "n": 213
+      }
+    },
+    "C2 +Damerau": {
+      "türkçe-karakter": {
+        "accuracy": 0.8829787234042553,
+        "n": 188
+      },
+      "değiştirme": {
+        "accuracy": 0.9109947643979057,
+        "n": 191
+      },
+      "silme": {
+        "accuracy": 0.7487437185929648,
+        "n": 199
+      },
+      "ekleme": {
+        "accuracy": 0.9808612440191388,
+        "n": 209
+      },
+      "yer-değiştirme": {
+        "accuracy": 0.6713615023474179,
+        "n": 213
+      }
+    },
+    "C3 +Türkçe": {
+      "türkçe-karakter": {
+        "accuracy": 0.925531914893617,
+        "n": 188
+      },
+      "değiştirme": {
+        "accuracy": 0.9109947643979057,
+        "n": 191
+      },
+      "silme": {
+        "accuracy": 0.7386934673366834,
+        "n": 199
+      },
+      "ekleme": {
+        "accuracy": 0.9808612440191388,
+        "n": 209
+      },
+      "yer-değiştirme": {
+        "accuracy": 0.6713615023474179,
+        "n": 213
+      }
+    },
+    "C4 tam": {
+      "türkçe-karakter": {
+        "accuracy": 0.925531914893617,
+        "n": 188
+      },
+      "değiştirme": {
+        "accuracy": 0.9109947643979057,
+        "n": 191
+      },
+      "silme": {
+        "accuracy": 0.7336683417085427,
+        "n": 199
+      },
+      "ekleme": {
+        "accuracy": 0.9808612440191388,
+        "n": 209
+      },
+      "yer-değiştirme": {
+        "accuracy": 0.8826291079812206,
+        "n": 213
+      }
+    }
+  },
+  "lambda_sweep": [
+    {
+      "lambda": 0.5,
+      "recall@10": 0.8,
+      "token_accuracy": 0.65
+    },
+    {
+      "lambda": 1,
+      "recall@10": 0.88,
+      "token_accuracy": 0.755
+    },
+    {
+      "lambda": 2,
+      "recall@10": 0.94,
+      "token_accuracy": 0.84
+    },
+    {
+      "lambda": 3,
+      "recall@10": 0.96,
+      "token_accuracy": 0.875
+    },
+    {
+      "lambda": 4,
+      "recall@10": 0.99,
+      "token_accuracy": 0.91
+    },
+    {
+      "lambda": 6,
+      "recall@10": 0.99,
+      "token_accuracy": 0.91
+    },
+    {
+      "lambda": 8,
+      "recall@10": 0.99,
+      "token_accuracy": 0.905
+    },
+    {
+      "lambda": 12,
+      "recall@10": 0.99,
+      "token_accuracy": 0.905
+    }
+  ],
+  "sample_queries": [
+    {
+      "doc": 1100,
+      "clean": [
+        "bağımsızlığa",
+        "referandumdan"
+      ],
+      "noisy": [
+        "bağımsızliğa",
+        "referandıumdan"
+      ],
+      "types": [
+        "türkçe-karakter",
+        "ekleme"
+      ]
+    },
+    {
+      "doc": 1719,
+      "clean": [
+        "şemsiye",
+        "fabrika"
+      ],
+      "noisy": [
+        "semsiye",
+        "fabrijka"
+      ],
+      "types": [
+        "türkçe-karakter",
+        "ekleme"
+      ]
+    },
+    {
+      "doc": 3648,
+      "clean": [
+        "eurocup",
+        "medical"
+      ],
+      "noisy": [
+        "eurocyp",
+        "mdical"
+      ],
+      "types": [
+        "değiştirme",
+        "silme"
+      ]
+    },
+    {
+      "doc": 182,
+      "clean": [
+        "fişlemelerin",
+        "ettiğimiz"
+      ],
+      "noisy": [
+        "fişlemeelrin",
+        "ettiğimşz"
+      ],
+      "types": [
+        "yer-değiştirme",
+        "değiştirme"
+      ]
+    },
+    {
+      "doc": 4322,
+      "clean": [
+        "tarihte",
+        "modellerinden"
+      ],
+      "noisy": [
+        "tarighte",
+        "modelerinden"
+      ],
+      "types": [
+        "ekleme",
+        "silme"
+      ]
+    },
+    {
+      "doc": 1792,
+      "clean": [
+        "hizmet",
+        "turkuaz"
+      ],
+      "noisy": [
+        "hizmwt",
+        "turkuax"
+      ],
+      "types": [
+        "türkçe-karakter",
+        "değiştirme"
+      ]
+    },
+    {
+      "doc": 990,
+      "clean": [
+        "habere",
+        "yönetimi"
+      ],
+      "noisy": [
+        "haebre",
+        "yöntimi"
+      ],
+      "types": [
+        "yer-değiştirme",
+        "silme"
+      ]
+    },
+    {
+      "doc": 4813,
+      "clean": [
+        "grafik",
+        "konsolu"
+      ],
+      "noisy": [
+        "garfik",
+        "komnsolu"
+      ],
+      "types": [
+        "yer-değiştirme",
+        "ekleme"
+      ]
+    }
+  ]
+}
