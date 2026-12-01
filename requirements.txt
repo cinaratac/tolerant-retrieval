@@ -1,0 +1,7 @@
+numpy
+pyarrow
+fastapi
+uvicorn
+matplotlib
+psutil
+pytest
